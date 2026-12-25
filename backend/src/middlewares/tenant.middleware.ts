@@ -67,7 +67,8 @@ export function requireTenantContext() {
           return next();
         }
 
-        throw dbError;
+        // If user does not belong to this tenant, reject with 403 Forbidden
+        throw new ForbiddenError('You do not have access to this organization or tenant.');
       }
     } catch (error) {
       next(error);

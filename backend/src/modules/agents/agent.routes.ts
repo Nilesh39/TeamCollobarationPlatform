@@ -12,6 +12,14 @@ const router = Router();
 router.use(authenticate);
 router.use(requireTenantContext());
 
+// AI Workspace Assistant & RAG Chat Endpoints
+router.post('/chat', agentController.chat);
+router.get('/chat/sessions', agentController.listChatSessions);
+router.post('/chat/sessions', agentController.createChatSession);
+router.get('/chat/sessions/:sessionId/messages', agentController.getSessionMessages);
+router.post('/chat/sessions/:sessionId/messages', agentController.sendMessageToSession);
+
+// Agent Management Endpoints
 router.get('/', agentController.getAgents);
 router.get('/:id', agentController.getAgentById);
 
