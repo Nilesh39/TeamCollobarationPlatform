@@ -8,8 +8,7 @@ import {
   Building2,
   CheckCircle2,
   Save,
-  Sun,
-  Moon,
+  Check,
   Zap
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
@@ -20,7 +19,8 @@ import { Tabs } from '../components/ui/tabs';
 import { toast } from '../components/ui/toast';
 import { apiClient } from '../lib/apiClient';
 import { useAuthStore } from '../app/store/useAuthStore';
-import { useThemeStore } from '../app/store/useThemeStore';
+import { useThemeStore, THEMES } from '../app/store/useThemeStore';
+import { InstallAppButton } from '../components/ui/install-app-button';
 
 export function SettingsPage() {
   const { activeTenant } = useAuthStore();
@@ -250,53 +250,71 @@ export function SettingsPage() {
 
       {/* Tab: Appearance */}
       {activeTab === 'appearance' && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Theme & Display Preferences</CardTitle>
-            <CardDescription className="text-xs">Toggle between Light and Dark interface modes.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setTheme('light');
-                  toast('Light Theme Enabled');
-                }}
-                className={`p-4 rounded-xl border text-left flex flex-col items-center gap-3 transition-all cursor-pointer ${
-                  theme === 'light' ? 'border-primary ring-2 ring-primary/30 bg-primary/5' : 'border-border bg-card hover:bg-accent'
-                }`}
-              >
-                <div className="h-10 w-10 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center">
-                  <Sun className="w-5 h-5" />
-                </div>
-                <div className="text-center">
-                  <div className="text-xs font-bold text-foreground">Light Mode</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">Crisp, clean daytime aesthetics</div>
-                </div>
-              </button>
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Appearance</CardTitle>
+              <CardDescription className="text-xs">Choose a dark palette for your workspace.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {THEMES.map((item) => {
+                  const isSelected = theme === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setTheme(item.id);
+                        toast('Theme changed', `Switched to ${item.name}.`, 'info');
+                      }}
+                      className={`p-4 rounded-xl border text-left flex items-center justify-between gap-3 transition-all active:scale-[0.98] cursor-pointer ${
+                        isSelected
+                          ? 'border-primary ring-1 ring-primary/40 bg-primary/5'
+                          : 'border-border bg-card hover:bg-accent/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className="h-10 w-14 rounded-lg border border-white/10 p-1.5 flex items-end gap-1 shrink-0"
+                          style={{ backgroundColor: item.swatches[0] }}
+                        >
+                          <span
+                            className="h-3 flex-1 rounded-sm"
+                            style={{ backgroundColor: item.swatches[1] }}
+                          />
+                          <span
+                            className="h-3 w-3 rounded-sm shrink-0"
+                            style={{ backgroundColor: item.swatches[2] }}
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-foreground">{item.name}</div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                            {item.description}
+                          </div>
+                        </div>
+                      </div>
+                      {isSelected && <Check className="w-4 h-4 text-primary shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setTheme('dark');
-                  toast('Dark Theme Enabled');
-                }}
-                className={`p-4 rounded-xl border text-left flex flex-col items-center gap-3 transition-all cursor-pointer ${
-                  theme === 'dark' ? 'border-primary ring-2 ring-primary/30 bg-primary/5' : 'border-border bg-card hover:bg-accent'
-                }`}
-              >
-                <div className="h-10 w-10 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center">
-                  <Moon className="w-5 h-5" />
-                </div>
-                <div className="text-center">
-                  <div className="text-xs font-bold text-foreground">Dark Obsidian</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">Linear & Vercel deep dark mode</div>
-                </div>
-              </button>
-            </div>
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <CardTitle className="text-base">Mobile & Desktop App</CardTitle>
+                <CardDescription className="text-xs">
+                  Install AI WORK OS as a standalone app for faster launch and full-screen access.
+                </CardDescription>
+              </div>
+              <InstallAppButton variant="primary" size="sm" label="Download App" className="shrink-0" />
+            </CardHeader>
+          </Card>
+        </div>
       )}
     </div>
   );

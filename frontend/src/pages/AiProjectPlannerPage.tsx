@@ -289,18 +289,18 @@ export function AiProjectPlannerPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border/80">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
-              <BrainCircuit className="w-5 h-5" />
+            <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+              <BrainCircuit className="w-4 h-4" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              AI Project Planner
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              AI Planner
             </h1>
-            <Badge variant="purple" className="text-xs font-semibold px-2">
-              Gemini API
+            <Badge variant="outline" className="text-[11px] font-mono whitespace-nowrap">
+              Gemini 2.5
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground mt-1.5 max-w-2xl">
-            Convert natural-language project descriptions into structured roadmaps, milestones, tasks, dependencies, and risk models. Review and edit before committing to production.
+          <p className="text-xs text-muted-foreground mt-1">
+            Turn a project brief into phases, milestones, and tasks.
           </p>
         </div>
 
@@ -319,7 +319,7 @@ export function AiProjectPlannerPage() {
               variant="primary"
               size="sm"
               onClick={() => setIsApproveModalOpen(true)}
-              className="text-xs bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 cursor-pointer shadow-md shadow-purple-500/20"
+              className="text-xs"
             >
               <FileCheck2 className="w-3.5 h-3.5 mr-1.5" /> Approve & Save Plan
             </Button>
@@ -409,7 +409,7 @@ export function AiProjectPlannerPage() {
                 <Button
                   type="submit"
                   disabled={isGenerating || !prompt.trim()}
-                  className="w-full h-9 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-xs font-semibold cursor-pointer shadow-md shadow-purple-500/20"
+                  className="w-full h-9 text-xs font-semibold"
                 >
                   {isGenerating ? (
                     <span className="flex items-center gap-2">
@@ -477,7 +477,7 @@ export function AiProjectPlannerPage() {
       {plan && !isGenerating && (
         <div className="space-y-6 animate-in fade-in duration-300">
           {/* Plan Overview Hero Card */}
-          <Card className="border-border bg-gradient-to-br from-card via-card to-purple-950/20 shadow-md">
+          <Card className="border-border bg-card">
             <CardHeader className="pb-3 border-b border-border/60">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
@@ -927,7 +927,7 @@ export function AiProjectPlannerPage() {
               variant="primary"
               size="md"
               onClick={() => setIsApproveModalOpen(true)}
-              className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-xs font-semibold cursor-pointer shrink-0"
+              className="text-xs font-semibold shrink-0"
             >
               <FileCheck2 className="w-4 h-4 mr-1.5" /> Approve & Save Plan
             </Button>
@@ -955,7 +955,7 @@ export function AiProjectPlannerPage() {
             Once approved, all tasks will be provisioned in the production project and visible immediately in the Kanban Board, List View, and Calendar.
           </p>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/80">
+          <div className="sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 flex items-center justify-end gap-2 pt-3 pb-2 bg-card border-t border-border/80">
             <Button
               variant="outline"
               size="sm"
@@ -970,9 +970,10 @@ export function AiProjectPlannerPage() {
               size="sm"
               onClick={handleApprovePlan}
               disabled={isApproving}
-              className="text-xs bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 cursor-pointer"
+              isLoading={isApproving}
+              className="text-xs"
             >
-              {isApproving ? 'Saving to Database...' : 'Confirm & Create Project'}
+              {isApproving ? 'Saving...' : 'Confirm & Create Project'}
             </Button>
           </div>
         </div>

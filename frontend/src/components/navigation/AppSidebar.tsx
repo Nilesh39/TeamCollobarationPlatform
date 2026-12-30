@@ -27,6 +27,7 @@ import { cn } from '../../lib/utils';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { useNotificationStore } from '../../app/store/useNotificationStore';
+import { prefetchRoute } from '../../lib/routePrefetch';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -54,10 +55,10 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const INTELLIGENCE_NAV: NavItem[] = [
-  { name: 'AI Project Planner', href: '/app/ai-planner', icon: Wand2, badge: 'Gemini', badgeVariant: 'purple' },
-  { name: 'AI Assistant', href: '/app/ai-assistant', icon: Bot, badge: 'Pro', badgeVariant: 'purple' },
-  { name: 'Documents RAG', href: '/app/documents', icon: FileText, badge: '768d', badgeVariant: 'cyan' },
-  { name: 'Meetings & Sync', href: '/app/meetings', icon: Video, badge: 'LIVE', badgeVariant: 'success' },
+  { name: 'AI Planner', href: '/app/ai-planner', icon: Wand2 },
+  { name: 'AI Assistant', href: '/app/ai-assistant', icon: Bot },
+  { name: 'Documents', href: '/app/documents', icon: FileText },
+  { name: 'Meetings', href: '/app/meetings', icon: Video },
   { name: 'Analytics', href: '/app/analytics', icon: BarChart3 }
 ];
 
@@ -101,8 +102,11 @@ export function AppSidebar({
             key={item.href}
             to={item.href}
             onClick={onCloseMobile}
+            onMouseEnter={() => prefetchRoute(item.href)}
+            onFocus={() => prefetchRoute(item.href)}
+            onTouchStart={() => prefetchRoute(item.href)}
             className={cn(
-              'flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-lg text-xs font-medium transition-all group relative',
+              'flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-lg text-xs font-medium transition-all duration-150 active:scale-[0.98] group relative',
               isActive
                 ? 'bg-primary/10 text-primary font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'
@@ -185,7 +189,7 @@ export function AppSidebar({
                 onOpenQuickTask();
               }}
               size="sm"
-              className="w-full justify-between bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-700 text-xs shadow-md shadow-primary/20"
+              className="w-full justify-between bg-primary hover:bg-primary/90 text-xs"
             >
               <span className="flex items-center gap-1.5">
                 <Plus className="w-3.5 h-3.5" /> New Task

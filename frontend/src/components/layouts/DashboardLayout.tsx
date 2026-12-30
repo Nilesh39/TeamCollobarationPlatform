@@ -12,6 +12,8 @@ import { AppHeader } from '../navigation/AppHeader';
 import { CommandPalette } from '../navigation/CommandPalette';
 import { CreateTaskModal } from '../modals/CreateTaskModal';
 import { ToastContainer } from '../ui/toast';
+import { MobileInstallBanner } from '../ui/install-app-button';
+import { prefetchRoute } from '../../lib/routePrefetch';
 import { useRealtime } from '../../lib/useRealtime';
 import { useNotificationStore } from '../../app/store/useNotificationStore';
 import { cn } from '../../lib/utils';
@@ -32,6 +34,30 @@ export function DashboardLayout() {
   const [isMobileOpen, setIsMobileOpen] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [isNewTaskOpen, setIsNewTaskOpen] = React.useState(false);
+  const [isInputFocused, setIsInputFocused] = React.useState(false);
+
+  // Hide mobile bottom nav while typing so primary actions stay reachable above the soft keyboard
+  React.useEffect(() => {
+    const isEditable = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    };
+    const handleFocusIn = (e: FocusEvent) => {
+      if (isEditable(e.target)) setIsInputFocused(true);
+    };
+    const handleFocusOut = () => {
+      setTimeout(() => {
+        if (!isEditable(document.activeElement)) setIsInputFocused(false);
+      }, 60);
+    };
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+    return () => {
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+    };
+  }, []);
 
   return (
     <div className="min-h-[100dvh] flex bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
@@ -51,15 +77,24 @@ export function DashboardLayout() {
           onOpenSearch={() => setIsSearchOpen(true)}
         />
 
-        <main className="flex-1 p-3 pb-24 sm:p-6 md:pb-6 lg:p-8 xl:p-10 overflow-y-auto w-full max-w-[1920px] mx-auto">
+        <main
+          className={cn(
+            'flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto w-full max-w-[1600px] mx-auto',
+            isInputFocused ? 'pb-4 md:pb-8' : 'pb-20 md:pb-8'
+          )}
+        >
+          <MobileInstallBanner />
           <Outlet context={{ onOpenNewTask: () => setIsNewTaskOpen(true) }} />
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar (auto-hides when soft keyboard opens) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border/80 bg-card/95 backdrop-blur-lg pb-safe"
+        className={cn(
+          'md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border/80 bg-card/95 backdrop-blur-lg pb-safe transition-transform duration-150',
+          isInputFocused ? 'translate-y-full pointer-events-none' : 'translate-y-0'
+        )}
       >
         <div className="grid grid-cols-5 h-14">
           {MOBILE_TABS.map((tab) => {
@@ -72,6 +107,8 @@ export function DashboardLayout() {
               <NavLink
                 key={tab.href}
                 to={tab.href}
+                onTouchStart={() => prefetchRoute(tab.href)}
+                onMouseEnter={() => prefetchRoute(tab.href)}
                 className={cn(
                   'relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors',
                   isActive ? 'text-primary font-semibold' : 'text-muted-foreground active:text-foreground'

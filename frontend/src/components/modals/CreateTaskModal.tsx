@@ -222,7 +222,7 @@ export function CreateTaskModal({
               <option value="LOW">Low</option>
               <option value="MEDIUM">Medium</option>
               <option value="HIGH">High</option>
-              <option value="URGENT">Urgent ⚡</option>
+              <option value="URGENT">Urgent</option>
             </select>
           </div>
 
@@ -245,7 +245,7 @@ export function CreateTaskModal({
           onChange={(e) => setDueDate(e.target.value)}
         />
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/80">
+        <div className="sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-3 pb-2 bg-card border-t border-border/80 flex items-center justify-end gap-2">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Cancel
           </Button>

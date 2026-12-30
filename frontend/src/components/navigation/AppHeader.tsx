@@ -4,22 +4,19 @@ import {
   Menu,
   Search,
   Bell,
-  Sun,
-  Moon,
   Building2,
   ChevronDown,
   LogOut,
   User,
   Settings,
-  Sparkles,
-  ShieldCheck,
   Check
 } from 'lucide-react';
 import { useAuthStore } from '../../app/store/useAuthStore';
-import { useThemeStore } from '../../app/store/useThemeStore';
 import { useNotificationStore } from '../../app/store/useNotificationStore';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { ThemeSwitcher } from '../ui/theme-switcher';
+import { InstallAppButton } from '../ui/install-app-button';
 import { toast } from '../ui/toast';
 import { apiClient } from '../../lib/apiClient';
 
@@ -32,7 +29,6 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch }: HeaderProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, activeTenant, availableTenants, setActiveTenant, clearAuth } = useAuthStore();
-  const { theme, toggleTheme } = useThemeStore();
   const { notifications, unreadCount, markAsRead, markAllAsRead, triggerDemoNotification } = useNotificationStore();
 
   const [tenantDropdown, setTenantDropdown] = React.useState(false);
@@ -130,19 +126,11 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch }: HeaderProps) {
           <Search className="w-4 h-4" />
         </Button>
 
-        {/* Theme Switcher Button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => {
-            toggleTheme();
-            toast('Theme Updated', `Switched to ${theme === 'dark' ? 'Light' : 'Dark'} mode.`);
-          }}
-          className="h-8 w-8 text-muted-foreground hover:text-foreground"
-          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-500" />}
-        </Button>
+        {/* Install Mobile/Desktop App */}
+        <InstallAppButton compact variant="ghost" />
+
+        {/* Theme Switcher */}
+        <ThemeSwitcher compact />
 
         {/* Notifications Icon Button & Live Real-Time Dropdown */}
         <div className="relative">
@@ -246,7 +234,7 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch }: HeaderProps) {
           >
             <Building2 className="w-3.5 h-3.5 text-primary" />
             <span className="font-medium max-w-[110px] truncate">{activeTenant?.name || 'Acme Corp'}</span>
-            <Badge variant="purple" className="text-[10px] px-1.5 py-0">
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-mono">
               {activeTenant?.role || 'OWNER'}
             </Badge>
             <ChevronDown className="w-3 h-3 text-muted-foreground" />
@@ -286,8 +274,8 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch }: HeaderProps) {
             }}
             className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-primary/40 transition-all cursor-pointer"
           >
-            <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary to-blue-400 flex items-center justify-center font-bold text-xs text-primary-foreground shadow-xs">
-              {user?.fullName?.charAt(0) || 'U'}
+            <div className="h-7 w-7 rounded-full aspect-square bg-primary/15 border border-primary/25 flex items-center justify-center font-semibold text-xs text-primary">
+              {user?.fullName?.charAt(0) || 'A'}
             </div>
           </button>
 

@@ -61,7 +61,7 @@ export function UserProfilePage() {
         <CardContent>
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="flex items-center gap-4 pb-4 border-b border-border/70">
-              <div className="h-16 w-16 rounded-full bg-gradient-to-tr from-primary to-blue-500 flex items-center justify-center font-bold text-xl text-primary-foreground shadow-md">
+              <div className="h-16 w-16 rounded-full aspect-square bg-primary/15 border border-primary/25 flex items-center justify-center font-semibold text-xl text-primary shrink-0">
                 {fullName.charAt(0)}
               </div>
               <div>

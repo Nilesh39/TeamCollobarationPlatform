@@ -13,17 +13,15 @@ import {
   Cpu,
   BarChart2,
   Terminal,
-  Sun,
-  Moon,
   ChevronRight
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
-import { useThemeStore } from '../app/store/useThemeStore';
+import { ThemeSwitcher } from '../components/ui/theme-switcher';
+import { InstallAppButton } from '../components/ui/install-app-button';
 
 export function LandingPage() {
-  const { theme, toggleTheme } = useThemeStore();
   const [activePlan, setActivePlan] = React.useState<'starter' | 'pro' | 'enterprise'>('pro');
 
   return (
@@ -47,15 +45,10 @@ export function LandingPage() {
           <a href="#proof" className="hover:text-foreground transition-colors">Enterprise</a>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-500" />}
-          </Button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <InstallAppButton variant="outline" size="sm" label="Get App" className="hidden sm:inline-flex text-xs h-8" />
+          <InstallAppButton compact variant="ghost" className="sm:hidden h-8 w-8 text-muted-foreground" />
+          <ThemeSwitcher compact />
 
           <Link to="/login">
             <Button variant="ghost" size="sm" className="text-xs">
@@ -72,29 +65,26 @@ export function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-20 pb-24 px-6 sm:px-12 max-w-6xl mx-auto text-center">
-        {/* Glow backdrop */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-primary/15 rounded-full blur-3xl -z-10 pointer-events-none" />
-
+      <section className="relative pt-16 sm:pt-20 pb-20 px-6 sm:px-12 max-w-6xl mx-auto text-center">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.4 }}
           className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/60 border border-border text-xs text-foreground mb-6"
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-medium">Phase 1 Architecture Complete</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="font-medium">Multi-tenant workspace</span>
           <span className="text-muted-foreground">·</span>
-          <span className="text-primary font-semibold">Explore Interactive UI</span>
+          <span className="text-primary font-medium">Gemini 2.5</span>
         </motion.div>
 
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground max-w-4xl mx-auto leading-[1.1]"
+          transition={{ duration: 0.4, delay: 0.08 }}
+          className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground max-w-3xl mx-auto leading-[1.1]"
         >
-          The Operating System for <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500">Autonomous Teams</span>.
+          One workspace for <span className="text-primary">fast-moving teams</span>.
         </motion.h1>
 
         <motion.p

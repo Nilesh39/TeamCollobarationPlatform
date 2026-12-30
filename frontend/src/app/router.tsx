@@ -1,65 +1,73 @@
 import * as React from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { LandingPage } from '../pages/LandingPage';
-import { LoginPage } from '../pages/LoginPage';
-import { SignupPage } from '../pages/SignupPage';
 import { DashboardLayout } from '../components/layouts/DashboardLayout';
-import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
-import { ResetPasswordPage } from '../pages/ResetPasswordPage';
-import { VerifyEmailPage } from '../pages/VerifyEmailPage';
 import { ProtectedRoute } from '../components/navigation/ProtectedRoute';
+import { routeLoaders } from '../lib/routePrefetch';
 
-// Route-level code splitting for fast initial load
+// Route-level code splitting across public, auth, and workspace routes
+const LandingPage = React.lazy(() => routeLoaders.landing().then((m) => ({ default: m.LandingPage })));
+const LoginPage = React.lazy(() => routeLoaders.login().then((m) => ({ default: m.LoginPage })));
+const SignupPage = React.lazy(() => routeLoaders.signup().then((m) => ({ default: m.SignupPage })));
+const ForgotPasswordPage = React.lazy(() =>
+  routeLoaders.forgotPassword().then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = React.lazy(() =>
+  routeLoaders.resetPassword().then((m) => ({ default: m.ResetPasswordPage }))
+);
+const VerifyEmailPage = React.lazy(() =>
+  routeLoaders.verifyEmail().then((m) => ({ default: m.VerifyEmailPage }))
+);
+
 const MainDashboardPage = React.lazy(() =>
-  import('../pages/MainDashboardPage').then((m) => ({ default: m.MainDashboardPage }))
+  routeLoaders.dashboard().then((m) => ({ default: m.MainDashboardPage }))
 );
 const WorkspaceDashboardPage = React.lazy(() =>
-  import('../pages/WorkspaceDashboardPage').then((m) => ({ default: m.WorkspaceDashboardPage }))
+  routeLoaders.workspace().then((m) => ({ default: m.WorkspaceDashboardPage }))
 );
 const ProjectsPage = React.lazy(() =>
-  import('../pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
+  routeLoaders.projects().then((m) => ({ default: m.ProjectsPage }))
 );
 const ProjectDetailsPage = React.lazy(() =>
-  import('../pages/ProjectDetailsPage').then((m) => ({ default: m.ProjectDetailsPage }))
+  routeLoaders.projectDetails().then((m) => ({ default: m.ProjectDetailsPage }))
 );
 const KanbanBoardPage = React.lazy(() =>
-  import('../pages/KanbanBoardPage').then((m) => ({ default: m.KanbanBoardPage }))
+  routeLoaders.kanban().then((m) => ({ default: m.KanbanBoardPage }))
 );
 const CalendarPage = React.lazy(() =>
-  import('../pages/CalendarPage').then((m) => ({ default: m.CalendarPage }))
+  routeLoaders.calendar().then((m) => ({ default: m.CalendarPage }))
 );
 const TeamMembersPage = React.lazy(() =>
-  import('../pages/TeamMembersPage').then((m) => ({ default: m.TeamMembersPage }))
+  routeLoaders.team().then((m) => ({ default: m.TeamMembersPage }))
 );
 const AiAssistantPage = React.lazy(() =>
-  import('../pages/AiAssistantPage').then((m) => ({ default: m.AiAssistantPage }))
+  routeLoaders.aiAssistant().then((m) => ({ default: m.AiAssistantPage }))
 );
 const AiProjectPlannerPage = React.lazy(() =>
-  import('../pages/AiProjectPlannerPage').then((m) => ({ default: m.AiProjectPlannerPage }))
+  routeLoaders.aiPlanner().then((m) => ({ default: m.AiProjectPlannerPage }))
 );
 const DocumentsPage = React.lazy(() =>
-  import('../pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage }))
+  routeLoaders.documents().then((m) => ({ default: m.DocumentsPage }))
 );
 const MeetingsPage = React.lazy(() =>
-  import('../pages/MeetingsPage').then((m) => ({ default: m.MeetingsPage }))
+  routeLoaders.meetings().then((m) => ({ default: m.MeetingsPage }))
 );
 const AnalyticsPage = React.lazy(() =>
-  import('../pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+  routeLoaders.analytics().then((m) => ({ default: m.AnalyticsPage }))
 );
 const NotificationsPage = React.lazy(() =>
-  import('../pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
+  routeLoaders.notifications().then((m) => ({ default: m.NotificationsPage }))
 );
 const SettingsPage = React.lazy(() =>
-  import('../pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+  routeLoaders.settings().then((m) => ({ default: m.SettingsPage }))
 );
 const UserProfilePage = React.lazy(() =>
-  import('../pages/UserProfilePage').then((m) => ({ default: m.UserProfilePage }))
+  routeLoaders.profile().then((m) => ({ default: m.UserProfilePage }))
 );
 
 function RouteFallback() {
   return (
-    <div className="flex items-center justify-center min-h-[320px] text-xs text-muted-foreground animate-pulse">
-      Loading workspace module...
+    <div className="flex items-center justify-center min-h-[240px] text-xs text-muted-foreground">
+      Loading...
     </div>
   );
 }
@@ -69,12 +77,12 @@ const withSuspense = (element: React.ReactElement) => (
 );
 
 export const router = createBrowserRouter([
-  { path: '/', element: <LandingPage /> },
-  { path: '/login', element: <LoginPage /> },
-  { path: '/signup', element: <SignupPage /> },
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/reset-password', element: <ResetPasswordPage /> },
-  { path: '/verify-email', element: <VerifyEmailPage /> },
+  { path: '/', element: withSuspense(<LandingPage />) },
+  { path: '/login', element: withSuspense(<LoginPage />) },
+  { path: '/signup', element: withSuspense(<SignupPage />) },
+  { path: '/forgot-password', element: withSuspense(<ForgotPasswordPage />) },
+  { path: '/reset-password', element: withSuspense(<ResetPasswordPage />) },
+  { path: '/verify-email', element: withSuspense(<VerifyEmailPage />) },
   {
     path: '/app',
     element: (

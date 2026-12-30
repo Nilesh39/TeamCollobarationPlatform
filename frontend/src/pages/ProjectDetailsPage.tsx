@@ -340,7 +340,7 @@ export function ProjectDetailsPage() {
       </div>
 
       {/* Hero Banner Card */}
-      <Card className="bg-gradient-to-r from-card via-card to-primary/5">
+      <Card className="bg-card border-border/80">
         <CardContent className="p-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-2">

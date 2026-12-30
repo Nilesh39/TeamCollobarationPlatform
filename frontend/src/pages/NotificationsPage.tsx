@@ -124,15 +124,15 @@ export function NotificationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/80">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Collaboration Center</h1>
-            {unreadCount > 0 && <Badge variant="destructive">{unreadCount} Unread</Badge>}
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Notifications</h1>
+            {unreadCount > 0 && <Badge variant="destructive">{unreadCount} unread</Badge>}
             <Badge variant={isRealtimeConnected ? 'success' : 'outline'} className="text-[10px] gap-1">
               {isRealtimeConnected ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
-              {isRealtimeConnected ? 'SSE Live' : 'Reconnecting'}
+              {isRealtimeConnected ? 'Live' : 'Reconnecting'}
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            Tenant-isolated notifications, @mentions, and unified workspace activity timeline.
+            Alerts, @mentions, and workspace activity.
           </p>
         </div>
 
@@ -225,18 +225,18 @@ export function NotificationsPage() {
             ))}
           </div>
 
-          <div className="space-y-3">
+          <Card className="divide-y divide-border/60 overflow-hidden">
             {filteredNotifications.map((notif) => (
-              <Card
+              <div
                 key={notif.id}
                 onClick={() => markAsRead(notif.id)}
-                className={`p-4 transition-all cursor-pointer hover:border-primary/40 ${
-                  !notif.isRead ? 'border-primary/40 bg-accent/20' : 'bg-card'
+                className={`p-4 transition-colors cursor-pointer hover:bg-accent/40 active:bg-accent/60 ${
+                  !notif.isRead ? 'bg-primary/[0.04]' : ''
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="h-8 w-8 rounded-lg bg-accent flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="h-8 w-8 rounded-lg bg-accent/60 flex items-center justify-center shrink-0 mt-0.5">
                       {getIcon(notif.type)}
                     </div>
                     <div className="min-w-0">
@@ -253,7 +253,7 @@ export function NotificationsPage() {
                     <Clock className="w-3 h-3" /> {notif.timestamp}
                   </span>
                 </div>
-              </Card>
+              </div>
             ))}
 
             {filteredNotifications.length === 0 && (
@@ -261,7 +261,7 @@ export function NotificationsPage() {
                 No notifications matching this filter.
               </div>
             )}
-          </div>
+          </Card>
         </>
       ) : (
         <>
@@ -281,18 +281,18 @@ export function NotificationsPage() {
             ))}
           </div>
 
-          <div className="space-y-3">
+          <Card className="divide-y divide-border/60 overflow-hidden">
             {loadingActivity && activities.length === 0 && (
               <div className="text-center py-12 text-xs text-muted-foreground animate-pulse">
-                Loading workspace activity feed...
+                Loading activity feed...
               </div>
             )}
 
             {activities.map((item) => (
-              <Card key={item.id} className="p-4 bg-card">
+              <div key={item.id} className="p-4">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="h-8 w-8 rounded-lg bg-accent flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="h-8 w-8 rounded-lg bg-accent/60 flex items-center justify-center shrink-0 mt-0.5">
                       {getActivityIcon(item.category)}
                     </div>
                     <div className="space-y-0.5 min-w-0">
@@ -302,7 +302,7 @@ export function NotificationsPage() {
                           {item.action}
                         </Badge>
                         {item.projectKey && (
-                          <Badge variant="cyan" className="text-[10px] font-mono">
+                          <Badge variant="outline" className="text-[10px] font-mono text-primary">
                             {item.projectKey}
                           </Badge>
                         )}
@@ -315,7 +315,7 @@ export function NotificationsPage() {
                     {new Date(item.createdAt).toLocaleString()}
                   </span>
                 </div>
-              </Card>
+              </div>
             ))}
 
             {!loadingActivity && activities.length === 0 && (
@@ -323,7 +323,7 @@ export function NotificationsPage() {
                 No activity recorded for this filter yet.
               </div>
             )}
-          </div>
+          </Card>
         </>
       )}
     </div>

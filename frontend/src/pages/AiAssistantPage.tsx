@@ -274,16 +274,16 @@ export function AiAssistantPage() {
       {/* Agent Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-border/80 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center shadow-xs shrink-0">
-            <Bot className="w-4 h-4 sm:w-5 sm:h-5" />
+          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+            <Bot className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
-                AI WorkOS Sentinel
+              <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
+                AI Assistant
               </h1>
-              <Badge variant="purple" className="text-[10px]">
-                pgvector RAG
+              <Badge variant="outline" className="text-[10px] font-mono whitespace-nowrap">
+                RAG
               </Badge>
               {lastLatencyMs !== null && (
                 <Badge variant="outline" className="hidden sm:inline-flex text-[10px] font-mono">
@@ -292,7 +292,7 @@ export function AiAssistantPage() {
               )}
             </div>
             <p className="hidden sm:block text-xs text-muted-foreground">
-              Context-aware project assistant connected to live workspace data & indexed documents.
+              Ask about projects, overdue tasks, or indexed documents.
             </p>
           </div>
         </div>
@@ -310,7 +310,7 @@ export function AiAssistantPage() {
           <select
             value={agentModel}
             onChange={(e) => setAgentModel(e.target.value)}
-            className="h-8 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none cursor-pointer flex-1 sm:flex-none min-w-0"
+            className="h-8 py-0 px-2.5 leading-8 rounded-lg border border-border bg-card text-xs text-foreground outline-none cursor-pointer flex-1 sm:flex-none min-w-0"
           >
             <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
             <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
@@ -382,9 +382,9 @@ export function AiAssistantPage() {
           {messages.length === 0 && (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-2 text-muted-foreground">
               <Bot className="w-8 h-8 text-primary/60" />
-              <div className="text-sm font-semibold text-foreground">Ask your AI Project Assistant</div>
+              <div className="text-sm font-semibold text-foreground">Ask your assistant</div>
               <p className="text-xs max-w-md">
-                I search your tenant's live projects, tasks, overdue deadlines, blockers, and indexed RAG documents.
+                Search projects, overdue tasks, blockers, and uploaded documents.
               </p>
             </div>
           )}
@@ -500,7 +500,7 @@ export function AiAssistantPage() {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask AI Sentinel anything..."
+          placeholder="Ask about projects, tasks, or docs..."
           className="flex-1 min-w-0 bg-transparent px-2.5 py-1.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground outline-none"
         />
         <Button type="submit" size="sm" disabled={!input.trim() || isTyping} className="shrink-0">

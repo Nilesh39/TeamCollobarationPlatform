@@ -10,21 +10,21 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading = false, children, disabled, ...props }, ref) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none select-none active:scale-[0.98] cursor-pointer';
+      'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none select-none active:scale-[0.97] cursor-pointer';
 
     const variants = {
       primary:
-        'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm shadow-primary/20',
+        'bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/85 shadow-sm',
       secondary:
-        'bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border/50',
+        'bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/70 border border-border/60',
       outline:
-        'border border-border bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
+        'border border-border bg-transparent text-foreground hover:bg-accent active:bg-accent/80 hover:text-accent-foreground',
       ghost:
-        'bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent',
+        'bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent active:bg-accent/80',
       destructive:
-        'bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm',
+        'bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/85 shadow-sm',
       subtle:
-        'bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20'
+        'bg-primary/10 text-primary hover:bg-primary/15 active:bg-primary/20 border border-primary/20'
     };
 
     const sizes = {

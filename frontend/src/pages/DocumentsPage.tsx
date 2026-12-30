@@ -228,14 +228,16 @@ export function DocumentsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/80">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Knowledge Base & Document Intelligence
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Documents
             </h1>
-            <Badge variant="cyan">pgvector 768d</Badge>
+            <Badge variant="outline" className="text-[11px] font-mono whitespace-nowrap">
+              pgvector 768d
+            </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            Upload PDF/DOCX/MD files for real chunking, Gemini embeddings, semantic search, and AI summarization.
+            Upload, search, and summarize workspace files.
           </p>
         </div>
 
@@ -495,7 +497,7 @@ export function DocumentsPage() {
             />
           </label>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/80">
+          <div className="sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-3 pb-2 bg-card border-t border-border/80 flex items-center justify-end gap-2">
             <Button
               type="button"
               variant="outline"

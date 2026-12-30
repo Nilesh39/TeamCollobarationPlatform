@@ -32,7 +32,11 @@ export function Tabs({ tabs, activeTab, onChange, className }: TabsProps) {
                 : 'text-muted-foreground hover:text-foreground hover:bg-accent/40 rounded-t-md'
             )}
           >
-            {tab.icon && <span className="w-3.5 h-3.5">{tab.icon}</span>}
+            {tab.icon && (
+              <span className="inline-flex items-center justify-center shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5">
+                {tab.icon}
+              </span>
+            )}
             <span>{tab.label}</span>
             {tab.count !== undefined && (
               <span

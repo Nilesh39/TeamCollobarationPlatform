@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   resolve: {
     alias: {
@@ -18,9 +18,15 @@ export default defineConfig({
       }
     }
   },
+  esbuild: {
+    drop: mode === 'production' ? ['console', 'debugger'] : []
+  },
   build: {
     target: 'es2020',
     sourcemap: false,
+    cssCodeSplit: true,
+    minify: 'esbuild',
+    modulePreload: { polyfill: false },
     rollupOptions: {
       output: {
         manualChunks: {
@@ -32,4 +38,4 @@ export default defineConfig({
       }
     }
   }
-});
+}));

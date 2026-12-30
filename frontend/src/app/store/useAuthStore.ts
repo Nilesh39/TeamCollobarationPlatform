@@ -37,14 +37,18 @@ export const useAuthStore = create<AuthState>()(
       isLoading: false,
 
       setAuth: ({ user, activeTenant, availableTenants, accessToken }) =>
-        set({
+        set((state) => ({
           user,
-          activeTenant: activeTenant || (availableTenants && availableTenants[0]) || null,
-          availableTenants: availableTenants || [],
+          activeTenant:
+            activeTenant !== undefined
+              ? activeTenant
+              : state.activeTenant || (availableTenants && availableTenants[0]) || null,
+          availableTenants:
+            availableTenants !== undefined ? availableTenants : state.availableTenants,
           accessToken,
           isAuthenticated: true,
           isLoading: false
-        }),
+        })),
 
       setActiveTenant: (tenant: TenantSummary) =>
         set({

@@ -3,49 +3,99 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 94%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
+  /* Default dark baseline (light theme removed). Midnight fallback on :root. */
+  :root,
+  html.dark,
+  html[data-theme='midnight'] {
+    --background: 224 55% 5%;
+    --foreground: 210 40% 98%;
+    --card: 222 44% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 44% 9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 10%;
+    --secondary: 217 30% 14%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 28% 13%;
+    --muted-foreground: 215 18% 66%;
+    --accent: 217 30% 15%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 68% 42%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
+    --border: 217 26% 16%;
+    --input: 217 26% 18%;
+    --ring: 217 91% 60%;
     --radius: 0.75rem;
   }
 
-  .dark {
-    --background: 224 71% 4%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 7%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 7%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217 33% 13%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 12%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 15%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 15%;
-    --input: 217 33% 15%;
-    --ring: 224 76% 48%;
+  /* Forest theme (deep pine + muted sage accent, inspired by video palette 02) */
+  html[data-theme='forest'] {
+    --background: 153 29% 6%;
+    --foreground: 96 24% 95%;
+    --card: 150 28% 9%;
+    --card-foreground: 96 24% 95%;
+    --popover: 150 28% 10%;
+    --popover-foreground: 96 24% 95%;
+    --primary: 74 56% 76%;
+    --primary-foreground: 150 35% 10%;
+    --secondary: 150 24% 14%;
+    --secondary-foreground: 96 20% 92%;
+    --muted: 150 22% 13%;
+    --muted-foreground: 145 12% 64%;
+    --accent: 150 24% 16%;
+    --accent-foreground: 96 24% 95%;
+    --destructive: 0 64% 46%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 150 22% 18%;
+    --input: 150 22% 20%;
+    --ring: 74 56% 76%;
+  }
+
+  /* Slate theme (steel slate navy + warm sand accent, inspired by video palette 02) */
+  html[data-theme='slate'] {
+    --background: 208 38% 8%;
+    --foreground: 210 28% 95%;
+    --card: 208 35% 11%;
+    --card-foreground: 210 28% 95%;
+    --popover: 208 35% 12%;
+    --popover-foreground: 210 28% 95%;
+    --primary: 50 56% 74%;
+    --primary-foreground: 208 42% 11%;
+    --secondary: 208 28% 17%;
+    --secondary-foreground: 210 24% 92%;
+    --muted: 208 26% 16%;
+    --muted-foreground: 208 16% 65%;
+    --accent: 208 28% 19%;
+    --accent-foreground: 210 28% 95%;
+    --destructive: 0 64% 46%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 208 24% 21%;
+    --input: 208 24% 23%;
+    --ring: 50 56% 74%;
+  }
+
+  /* Graphite theme (neutral obsidian charcoal + crisp silver accent) */
+  html[data-theme='graphite'] {
+    --background: 240 6% 6%;
+    --foreground: 0 0% 96%;
+    --card: 240 5% 10%;
+    --card-foreground: 0 0% 96%;
+    --popover: 240 5% 11%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 240 5% 90%;
+    --primary-foreground: 240 6% 8%;
+    --secondary: 240 5% 16%;
+    --secondary-foreground: 0 0% 92%;
+    --muted: 240 5% 15%;
+    --muted-foreground: 240 5% 63%;
+    --accent: 240 5% 18%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 65% 46%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5% 20%;
+    --input: 240 5% 22%;
+    --ring: 240 5% 84%;
   }
 }
 
@@ -70,21 +120,21 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.2);
+  background: hsl(var(--muted-foreground) / 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.4);
 }
 
-/* Custom Select Dropdowns & Options Contrast */
-html.dark select {
+/* Native Select Contrast across all dark themes */
+select {
   color-scheme: dark;
 }
 
-html.dark select option {
-  background-color: #0f172a;
-  color: #f8fafc;
+select option {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
   padding: 6px 10px;
 }
 
@@ -105,12 +155,25 @@ html.dark select option {
   scrollbar-width: none;
 }
 
+/* Consistent Icon Stroke Weight (single Lucide family) */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+/* Subtle press state for clickable non-button surfaces */
+.pressable {
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+.pressable:active {
+  transform: scale(0.985);
+}
+
 /* Subtle glass effect */
 .glass-panel {
-  background: hsl(var(--card) / 0.75);
+  background: hsl(var(--card) / 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid hsl(var(--border) / 0.6);
+  border: 1px solid hsl(var(--border) / 0.7);
 }
 
 .subtle-border {
