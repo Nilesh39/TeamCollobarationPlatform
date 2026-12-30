@@ -48,74 +48,7 @@ export class CollaborationService {
   private listenerAttached = false;
 
   constructor() {
-    this.seedDefaults();
     this.attachRealtimeListeners();
-  }
-
-  private seedDefaults() {
-    const now = Date.now();
-    this.notifications = [
-      {
-        id: 'notif-seed-1',
-        tenantId: DEFAULT_TENANT_ID,
-        title: 'AI Sentinel Ready',
-        message: 'Gemini 2.5 Flash RAG assistant is connected to your tenant knowledge base.',
-        type: 'AGENT',
-        entityType: 'AGENT',
-        isRead: false,
-        readByUserIds: [],
-        createdAt: new Date(now - 1000 * 60 * 15).toISOString()
-      },
-      {
-        id: 'notif-seed-2',
-        tenantId: DEFAULT_TENANT_ID,
-        title: 'Bob mentioned you in CORE-102',
-        message: '@owner Please review the sliding JWT refresh token rotation tests before release.',
-        type: 'MENTION',
-        entityType: 'TASK',
-        isRead: false,
-        readByUserIds: [],
-        createdAt: new Date(now - 1000 * 60 * 45).toISOString()
-      },
-      {
-        id: 'notif-seed-3',
-        tenantId: DEFAULT_TENANT_ID,
-        title: 'Architecture Spec Indexed',
-        message: 'architecture_specification_v2.pdf is indexed with 768d embeddings in pgvector.',
-        type: 'SYSTEM',
-        entityType: 'DOCUMENT',
-        isRead: true,
-        readByUserIds: ['00000000-0000-0000-0000-000000000003'],
-        createdAt: new Date(now - 1000 * 60 * 120).toISOString()
-      }
-    ];
-
-    this.activities = [
-      {
-        id: 'act-seed-1',
-        tenantId: DEFAULT_TENANT_ID,
-        projectKey: 'CORE',
-        projectName: 'Core Platform Architecture',
-        actorId: '00000000-0000-0000-0000-000000000003',
-        actorName: 'Alice Walker',
-        action: 'DOCUMENT_INDEXED',
-        summary: 'Indexed architecture_specification_v2.pdf into pgvector RAG knowledge base.',
-        category: 'DOCUMENT',
-        createdAt: new Date(now - 1000 * 60 * 30).toISOString()
-      },
-      {
-        id: 'act-seed-2',
-        tenantId: DEFAULT_TENANT_ID,
-        projectKey: 'CORE',
-        projectName: 'Core Platform Architecture',
-        actorId: '00000000-0000-0000-0000-000000000004',
-        actorName: 'Bob Developer',
-        action: 'TASK_COMMENT_ADDED',
-        summary: 'Commented on CORE-102 requesting review of JWT token family replay guard.',
-        category: 'COMMENT',
-        createdAt: new Date(now - 1000 * 60 * 60).toISOString()
-      }
-    ];
   }
 
   /**

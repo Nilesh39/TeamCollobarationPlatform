@@ -12,51 +12,7 @@ import {
 import { ProjectStatus, ProjectPriority, MilestoneStatus, TenantRole } from '@prisma/client';
 import { APPROVED_SESSION_PROJECTS } from '../ai-planner/ai-planner.service';
 
-const SESSION_PROJECTS: Array<any> = [
-  {
-    id: '00000000-0000-0000-0000-000000000002',
-    name: 'Core Architecture',
-    key: 'CORE',
-    description: 'Scalable distributed foundation and multi-tenant security architecture.',
-    status: 'IN_PROGRESS',
-    priority: 'URGENT',
-    startDate: new Date('2026-01-01'),
-    dueDate: new Date('2026-12-31'),
-    isArchived: false,
-    progress: 68,
-    workspace: { id: '00000000-0000-0000-0000-000000000011', name: 'Engineering Core', slug: 'engineering-core' },
-    manager: { id: '00000000-0000-0000-0000-000000000003', fullName: 'Alice Walker (Owner)', email: 'owner@acme.com', avatarUrl: null },
-    membersCount: 4,
-    members: [
-      { id: '00000000-0000-0000-0000-000000000003', fullName: 'Alice Walker', email: 'owner@acme.com', avatarUrl: null },
-      { id: '00000000-0000-0000-0000-000000000004', fullName: 'Bob Smith', email: 'bob@acme.com', avatarUrl: null }
-    ],
-    metrics: { totalTasks: 18, doneTasks: 12, inProgressTasks: 4, milestonesCount: 3 },
-    createdAt: new Date('2026-01-01'),
-    updatedAt: new Date()
-  },
-  {
-    id: '00000000-0000-0000-0000-000000000003',
-    name: 'Gemini AI Integration',
-    key: 'AIC',
-    description: 'Autonomous agents, LangChain tool execution, and contextual RAG pipelines.',
-    status: 'IN_PROGRESS',
-    priority: 'HIGH',
-    startDate: new Date('2026-02-01'),
-    dueDate: new Date('2026-11-30'),
-    isArchived: false,
-    progress: 45,
-    workspace: { id: '00000000-0000-0000-0000-000000000010', name: 'General Workspace', slug: 'general' },
-    manager: { id: '00000000-0000-0000-0000-000000000005', fullName: 'Charlie Davis (Project Manager)', email: 'charlie@acme.com', avatarUrl: null },
-    membersCount: 3,
-    members: [
-      { id: '00000000-0000-0000-0000-000000000005', fullName: 'Charlie Davis', email: 'charlie@acme.com', avatarUrl: null }
-    ],
-    metrics: { totalTasks: 14, doneTasks: 6, inProgressTasks: 5, milestonesCount: 2 },
-    createdAt: new Date('2026-02-01'),
-    updatedAt: new Date()
-  }
-];
+const SESSION_PROJECTS: Array<any> = [];
 
 export class ProjectService {
   /**

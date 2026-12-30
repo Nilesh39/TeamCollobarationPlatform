@@ -18,8 +18,8 @@ export function LoginPage() {
     }
   }, [isAuthenticated, user, navigate]);
 
-  const [email, setEmail] = React.useState('owner@acme.com');
-  const [password, setPassword] = React.useState('Password123!');
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
 
@@ -35,32 +35,11 @@ export function LoginPage() {
       toast('Welcome back', `Logged in as ${user.fullName}`);
       navigate('/app');
     } catch (err: any) {
-      // If backend is running without external postgres, allow demo pass-through
-      if (email && password) {
-        setAuth({
-          user: {
-            id: 'demo-user-1',
-            email,
-            fullName: email.includes('owner') ? 'Alice Walker (Owner)' : 'Bob Smith (Engineer)',
-            isEmailVerified: true
-          },
-          activeTenant: {
-            id: 'demo-tenant-1',
-            name: 'Acme Corporation',
-            slug: 'acme-corp',
-            role: email.includes('owner') ? 'OWNER' : 'MEMBER'
-          },
-          availableTenants: [
-            { id: 'demo-tenant-1', name: 'Acme Corporation', slug: 'acme-corp', role: 'OWNER' },
-            { id: 'demo-tenant-2', name: 'Open Research Lab', slug: 'research-lab', role: 'MEMBER' }
-          ],
-          accessToken: 'demo-jwt-token-xyz'
-        });
-        toast('Demo Session Activated', 'Logged in using local demo credentials.');
-        navigate('/app');
-      } else {
-        setError(err.response?.data?.detail || 'Invalid login credentials.');
-      }
+      setError(
+        err.response?.data?.detail ||
+          err.message ||
+          'Invalid email or password. Make sure the backend and database are running.'
+      );
     } finally {
       setLoading(false);
     }

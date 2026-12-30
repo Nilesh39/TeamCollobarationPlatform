@@ -48,10 +48,10 @@ interface NavItem {
 const PRIMARY_NAV: NavItem[] = [
   { name: 'Dashboard', href: '/app', icon: LayoutDashboard },
   { name: 'Workspace', href: '/app/workspace', icon: Layers },
-  { name: 'Projects', href: '/app/projects', icon: FolderKanban, badge: '4' },
+  { name: 'Projects', href: '/app/projects', icon: FolderKanban },
   { name: 'Kanban Board', href: '/app/kanban', icon: KanbanSquare },
   { name: 'Calendar', href: '/app/calendar', icon: CalendarDays },
-  { name: 'Team Members', href: '/app/team', icon: Users, badge: '5' }
+  { name: 'Team Members', href: '/app/team', icon: Users }
 ];
 
 const INTELLIGENCE_NAV: NavItem[] = [
@@ -63,7 +63,7 @@ const INTELLIGENCE_NAV: NavItem[] = [
 ];
 
 const SYSTEM_NAV: NavItem[] = [
-  { name: 'Notifications', href: '/app/notifications', icon: Bell, badge: '2', badgeVariant: 'warning' },
+  { name: 'Notifications', href: '/app/notifications', icon: Bell },
   { name: 'Settings', href: '/app/settings', icon: Settings },
   { name: 'User Profile', href: '/app/profile', icon: User }
 ];

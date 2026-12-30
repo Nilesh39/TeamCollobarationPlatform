@@ -16,7 +16,6 @@ import { Input } from '../components/ui/input';
 import { Modal } from '../components/ui/modal';
 import { toast } from '../components/ui/toast';
 import { apiClient } from '../lib/apiClient';
-import { INITIAL_DOCUMENTS, FixtureDocument } from '../lib/fixtures';
 
 interface DocRecord {
   id: string;
@@ -108,18 +107,8 @@ export function DocumentsPage() {
         );
       }
     } catch {
-      setDocuments(
-        INITIAL_DOCUMENTS.map((d: FixtureDocument) => ({
-          id: d.id,
-          title: d.title,
-          type: d.type,
-          size: d.size,
-          workspace: d.workspace,
-          ragStatus: d.ragStatus,
-          chunksCount: d.chunksCount,
-          updatedAt: d.updatedAt
-        }))
-      );
+      setDocuments([]);
+      toast('Load Failed', 'Could not load documents from server.', 'error');
     } finally {
       setLoading(false);
     }

@@ -233,9 +233,9 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch }: HeaderProps) {
             className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-border/80 bg-accent/30 hover:bg-accent/70 text-xs text-foreground transition-colors cursor-pointer"
           >
             <Building2 className="w-3.5 h-3.5 text-primary" />
-            <span className="font-medium max-w-[110px] truncate">{activeTenant?.name || 'Acme Corp'}</span>
+            <span className="font-medium max-w-[110px] truncate">{activeTenant?.name || 'Select Org'}</span>
             <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-mono">
-              {activeTenant?.role || 'OWNER'}
+              {activeTenant?.role || '—'}
             </Badge>
             <ChevronDown className="w-3 h-3 text-muted-foreground" />
           </button>
@@ -275,15 +275,15 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch }: HeaderProps) {
             className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-primary/40 transition-all cursor-pointer"
           >
             <div className="h-7 w-7 rounded-full aspect-square bg-primary/15 border border-primary/25 flex items-center justify-center font-semibold text-xs text-primary">
-              {user?.fullName?.charAt(0) || 'A'}
+              {user?.fullName?.charAt(0) || '?'}
             </div>
           </button>
 
           {userDropdown && (
             <div className="absolute right-0 mt-2 w-52 rounded-xl border border-border bg-popover p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95">
               <div className="px-3 py-2 border-b border-border/80">
-                <div className="font-semibold text-xs text-foreground truncate">{user?.fullName || 'Alice Walker'}</div>
-                <div className="text-[11px] text-muted-foreground truncate">{user?.email || 'owner@acme.com'}</div>
+                <div className="font-semibold text-xs text-foreground truncate">{user?.fullName || 'Account'}</div>
+                <div className="text-[11px] text-muted-foreground truncate">{user?.email || ''}</div>
               </div>
 
               <div className="py-1">

@@ -87,15 +87,29 @@ describe('Phase 5 & 6 — Document Intelligence, Production Security, Rate Limit
   });
 
   it('summarizes indexed documents and returns structured intelligence', async () => {
-    const summary = await documentService.summarizeDocument(
+    const uploaded = await documentService.uploadAndIndexDocument(
       TENANT_A,
-      '00000000-0000-0000-0000-000000000050'
+      USER_A,
+      '00000000-0000-0000-0000-000000000010',
+      {
+        buffer: Buffer.from(
+          'Architecture Specification: Multi-tenant isolation uses PostgreSQL 16 and pgvector. Action: finalize deployment security review before launch.'
+        ),
+        originalname: 'arch_spec.txt',
+        mimetype: 'text/plain',
+        size: 136
+      },
+      'Architecture Spec'
     );
-    expect(summary.documentId).toBe('00000000-0000-0000-0000-000000000050');
+
+    const summary = await documentService.summarizeDocument(TENANT_A, uploaded.document.id);
+    expect(summary.documentId).toBe(uploaded.document.id);
     expect(summary.executiveSummary.length).toBeGreaterThan(10);
     expect(Array.isArray(summary.keyTakeaways)).toBe(true);
     expect(Array.isArray(summary.topics)).toBe(true);
-  });
+
+    await documentService.deleteDocument(TENANT_A, uploaded.document.id);
+  }, 30000);
 
   it('creates and deletes AI Assistant chat sessions with strict user/tenant ownership', async () => {
     const session = await ragAssistantService.getOrCreateSession(TENANT_A, USER_A, undefined, 'Temp Session');

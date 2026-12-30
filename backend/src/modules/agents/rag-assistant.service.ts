@@ -93,45 +93,8 @@ export interface StoredMessage {
   createdAt: Date;
 }
 
-export const SESSION_CHAT_SESSIONS: StoredSession[] = [
-  {
-    id: '00000000-0000-0000-0000-000000000070',
-    tenantId: '00000000-0000-0000-0000-000000000001',
-    userId: '00000000-0000-0000-0000-000000000003',
-    title: 'Workspace Architecture & Sprints',
-    createdAt: new Date('2026-11-01'),
-    updatedAt: new Date('2026-11-01')
-  }
-];
-
-export const SESSION_CHAT_MESSAGES: StoredMessage[] = [
-  {
-    id: 'msg-seed-1',
-    sessionId: '00000000-0000-0000-0000-000000000070',
-    senderType: 'USER',
-    content: 'What is the current project status?',
-    createdAt: new Date('2026-11-01T10:00:00Z')
-  },
-  {
-    id: 'msg-seed-2',
-    sessionId: '00000000-0000-0000-0000-000000000070',
-    senderType: 'AGENT',
-    content: `Here is the live status across all active organization projects:
-
-1. **Core Platform Architecture [CORE]** — **IN PROGRESS** with **68%** completion (12/18 tasks completed).
-2. **Gemini AI Integration [AIC]** — **PLANNING** with **25%** completion.
-
-All projects are isolated under PostgreSQL multi-tenant constraints and tracked on live sprint boards.`,
-    toolCalls: [
-      {
-        name: 'query_workspace_projects',
-        args: { status: 'ALL' },
-        result: 'Retrieved 2 active projects.'
-      }
-    ],
-    createdAt: new Date('2026-11-01T10:00:05Z')
-  }
-];
+export const SESSION_CHAT_SESSIONS: StoredSession[] = [];
+export const SESSION_CHAT_MESSAGES: StoredMessage[] = [];
 
 export class RagAssistantService {
   private genAI: GoogleGenerativeAI | null = null;
@@ -302,7 +265,7 @@ export class RagAssistantService {
   }
 
   /**
-   * Compiles live workspace context for tenant.
+   * Compiles live workspace context strictly from real tenant data (no mock fallbacks).
    */
   private async gatherWorkspaceContext(tenantId: string): Promise<WorkspaceContextData> {
     let projects: any[] = [];
@@ -312,90 +275,64 @@ export class RagAssistantService {
       projects = [];
     }
 
-    // Default sample projects if none found
-    if (!projects || projects.length === 0) {
-      projects = [
-        {
-          id: 'proj-core',
-          name: 'Core Platform Architecture',
-          key: 'CORE',
-          status: 'IN_PROGRESS',
-          priority: 'URGENT',
-          progress: 68,
-          manager: { fullName: 'Alice Walker (Owner)' },
-          dueDate: '2026-12-31'
-        },
-        {
-          id: 'proj-ai',
-          name: 'Gemini AI Integration',
-          key: 'AIC',
-          status: 'PLANNING',
-          priority: 'HIGH',
-          progress: 25,
-          manager: { fullName: 'Charlie Davis' },
-          dueDate: '2026-11-30'
-        }
-      ];
-    }
-
-    const mappedProjects = projects.map((p) => ({
+    const mappedProjects = (projects || []).map((p) => ({
       id: p.id,
       name: p.name,
       key: p.key,
       status: p.status,
       priority: p.priority,
       progress: p.progress || 0,
-      managerName: p.manager?.fullName || 'Alice Walker',
+      managerName: p.manager?.fullName || 'Unassigned',
       dueDate: p.dueDate ? new Date(p.dueDate).toISOString().split('T')[0] : null
     }));
 
-    const overdueTasks = [
-      {
-        id: 'task-overdue-1',
-        title: 'Complete AWS Staging RDS Multi-AZ Replication',
-        projectKey: 'CORE',
-        priority: 'HIGH',
-        dueDate: '2026-10-25'
-      },
-      {
-        id: 'task-overdue-2',
-        title: 'Review OAuth2 Scopes and Security Policy Audit',
-        projectKey: 'CORE',
-        priority: 'URGENT',
-        dueDate: '2026-10-28'
-      }
-    ];
+    let allTasks: any[] = [];
+    try {
+      const taskResult = await taskService.getTasks(tenantId, { page: 1, limit: 100, sortBy: 'orderIndex', sortOrder: 'asc' });
+      allTasks = taskResult?.tasks || [];
+    } catch {
+      allTasks = [];
+    }
 
-    const blockedTasks = [
-      {
-        id: 'task-blocked-1',
-        title: 'Distributed Redis Cache Invalidation Hooks',
-        projectKey: 'CORE',
-        reason: 'Blocked by Redis cluster network latency in EU staging region.'
-      },
-      {
-        id: 'task-blocked-2',
-        title: 'WebRTC TURN Server Low-Latency Routing',
-        projectKey: 'AIC',
-        reason: 'Blocked by third-party TURN server packet drop during cross-region tests.'
-      }
-    ];
+    const now = new Date();
+    const overdueTasks = allTasks
+      .filter(
+        (t) =>
+          t.dueDate &&
+          new Date(t.dueDate) < now &&
+          t.status !== 'COMPLETED' &&
+          t.status !== 'DONE' &&
+          t.status !== 'CANCELED'
+      )
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        projectKey: t.project?.key,
+        priority: t.priority,
+        dueDate: new Date(t.dueDate).toISOString().split('T')[0]
+      }));
 
-    const meetingNotesSummary =
-      'Executive Leadership Meeting (Oct 30, 2026): Approved quarterly GPU cloud budget; super admin security audit completed with 0 critical vulnerabilities. Action item: Charlie Davis to resolve WebRTC TURN routing by Nov 12.';
+    const blockedTasks = allTasks
+      .filter((t) => t.status === 'BLOCKED')
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        projectKey: t.project?.key,
+        reason: t.description || undefined
+      }));
 
     return {
       projects: mappedProjects,
       overdueTasks,
       blockedTasks,
       taskMetrics: {
-        total: 28,
-        todo: 6,
-        inProgress: 11,
-        completed: 9,
-        blocked: 2
+        total: allTasks.length,
+        todo: allTasks.filter((t) => t.status === 'TODO' || t.status === 'BACKLOG').length,
+        inProgress: allTasks.filter((t) => t.status === 'IN_PROGRESS' || t.status === 'IN_REVIEW').length,
+        completed: allTasks.filter((t) => t.status === 'COMPLETED' || t.status === 'DONE').length,
+        blocked: blockedTasks.length
       },
-      meetingNotesSummary
+      meetingNotesSummary: 'No meeting notes recorded yet.'
     };
   }
 

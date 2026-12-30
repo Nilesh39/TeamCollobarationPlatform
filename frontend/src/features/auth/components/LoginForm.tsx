@@ -7,8 +7,8 @@ import { useAuthStore } from '../../../app/store/useAuthStore';
 import { LogIn, AlertCircle } from 'lucide-react';
 
 export function LoginForm({ onToggleMode }: { onToggleMode: () => void }) {
-  const [email, setEmail] = React.useState('owner@acme.com');
-  const [password, setPassword] = React.useState('Password123!');
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
 
