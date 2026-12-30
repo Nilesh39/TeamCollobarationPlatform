@@ -46,7 +46,7 @@ export function Modal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -58,12 +58,12 @@ export function Modal({
 
           {/* Modal Panel */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+            exit={{ opacity: 0, scale: 0.96, y: 16 }}
+            transition={{ type: 'spring', damping: 26, stiffness: 360 }}
             className={cn(
-              'relative w-full rounded-xl border border-border bg-card p-6 shadow-2xl z-10',
+              'relative w-full max-h-[90dvh] overflow-y-auto touch-scroll rounded-2xl sm:rounded-xl border border-border bg-card p-4 sm:p-6 shadow-2xl z-10 pb-safe',
               maxWidths[maxWidth]
             )}
           >

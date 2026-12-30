@@ -1,4 +1,6 @@
+import crypto from 'crypto';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { env } from '../../config/env.config';
 import { createTenantPrismaClient } from '../../infrastructure/database/tenant-prisma';
 import { prisma } from '../../infrastructure/database/prisma';
 import { NotFoundError, ForbiddenError, BadRequestError } from '../../core/errors/AppError';
@@ -136,7 +138,7 @@ export class RagAssistantService {
   private apiKey: string;
 
   constructor() {
-    this.apiKey = process.env.GEMINI_API_KEY || '';
+    this.apiKey = env.GEMINI_API_KEY || process.env.GEMINI_API_KEY || '';
     if (this.apiKey) {
       this.genAI = new GoogleGenerativeAI(this.apiKey);
     }
@@ -153,7 +155,7 @@ export class RagAssistantService {
       if (existing) return existing;
     }
 
-    const newId = sessionId || `00000000-0000-0000-0000-${Date.now().toString().slice(-12)}`;
+    const newId = sessionId || crypto.randomUUID();
     const newSession: StoredSession = {
       id: newId,
       tenantId,
@@ -190,6 +192,25 @@ export class RagAssistantService {
     return SESSION_CHAT_SESSIONS.filter((s) => s.tenantId === tenantId && s.userId === userId).sort(
       (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()
     );
+  }
+
+  /**
+   * Deletes a chat session and its messages (strictly tenant & user scoped).
+   */
+  async deleteSession(tenantId: string, userId: string, sessionId: string) {
+    const idx = SESSION_CHAT_SESSIONS.findIndex(
+      (s) => s.id === sessionId && s.tenantId === tenantId && s.userId === userId
+    );
+    if (idx === -1) {
+      throw new NotFoundError('Chat session not found or unauthorized.');
+    }
+    SESSION_CHAT_SESSIONS.splice(idx, 1);
+    for (let i = SESSION_CHAT_MESSAGES.length - 1; i >= 0; i--) {
+      if (SESSION_CHAT_MESSAGES[i].sessionId === sessionId) {
+        SESSION_CHAT_MESSAGES.splice(i, 1);
+      }
+    }
+    return { id: sessionId, deleted: true };
   }
 
   /**

@@ -75,6 +75,17 @@ export class DocumentController {
     }
   }
 
+  async summarizeDocument(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const tenantId = req.tenantContext!.tenantId;
+      const { id } = req.params;
+      const summary = await documentService.summarizeDocument(tenantId, id);
+      sendSuccess(res, summary, 'Document intelligence summary generated.');
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async deleteDocument(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const tenantId = req.tenantContext!.tenantId;

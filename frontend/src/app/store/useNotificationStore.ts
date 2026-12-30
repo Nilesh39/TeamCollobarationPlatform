@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { INITIAL_NOTIFICATIONS, FixtureNotification } from '../../lib/fixtures';
+import { apiClient } from '../../lib/apiClient';
 
 /**
  * Plays a pleasant web audio notification chime using the browser's native AudioContext.
@@ -14,7 +15,6 @@ export function playNotificationChime() {
     const ctx = new AudioContextClass();
     const now = ctx.currentTime;
 
-    // Chime Tone 1 (High bell harmonic - D5 ~ 587Hz)
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
     osc1.type = 'sine';
@@ -26,7 +26,6 @@ export function playNotificationChime() {
     osc1.start(now);
     osc1.stop(now + 0.35);
 
-    // Chime Tone 2 (Sparkle harmonic - A5 ~ 880Hz)
     const osc2 = ctx.createOscillator();
     const gain2 = ctx.createGain();
     osc2.type = 'triangle';
@@ -42,14 +41,37 @@ export function playNotificationChime() {
   }
 }
 
+function mapServerNotificationType(type?: string): FixtureNotification['type'] {
+  const t = (type || '').toLowerCase();
+  if (t === 'mention' || t === 'comment') return 'mention';
+  if (t === 'agent' || t === 'ai') return 'agent';
+  if (t === 'task' || t === 'project') return 'task';
+  return 'system';
+}
+
+function formatRelativeTime(iso?: string): string {
+  if (!iso) return 'Just now';
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 60) return 'Just now';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
 interface NotificationStoreState {
   notifications: FixtureNotification[];
   unreadCount: number;
-  addNotification: (notif: Omit<FixtureNotification, 'id' | 'timestamp' | 'isRead'> & { id?: string }) => void;
+  isSyncing: boolean;
+  isRealtimeConnected: boolean;
+  setRealtimeConnected: (connected: boolean) => void;
+  fetchNotifications: () => Promise<void>;
+  addNotification: (
+    notif: Omit<FixtureNotification, 'id' | 'timestamp' | 'isRead'> & { id?: string; playSound?: boolean }
+  ) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   clearNotifications: () => void;
-  triggerDemoNotification: () => void;
+  triggerDemoNotification: () => Promise<void>;
 }
 
 export const useNotificationStore = create<NotificationStoreState>()(
@@ -57,10 +79,51 @@ export const useNotificationStore = create<NotificationStoreState>()(
     (set, get) => ({
       notifications: INITIAL_NOTIFICATIONS,
       unreadCount: INITIAL_NOTIFICATIONS.filter((n) => !n.isRead).length,
+      isSyncing: false,
+      isRealtimeConnected: false,
+
+      setRealtimeConnected: (connected: boolean) => {
+        set({ isRealtimeConnected: connected });
+      },
+
+      fetchNotifications: async () => {
+        set({ isSyncing: true });
+        try {
+          const res = await apiClient.get('/collaboration/notifications');
+          const payload = res.data?.data;
+          if (payload && Array.isArray(payload.notifications)) {
+            const mapped: FixtureNotification[] = payload.notifications.map((n: any) => ({
+              id: n.id,
+              title: n.title,
+              description: n.message || n.description || '',
+              timestamp: formatRelativeTime(n.createdAt),
+              type: mapServerNotificationType(n.type),
+              isRead: Boolean(n.isRead)
+            }));
+            set({
+              notifications: mapped,
+              unreadCount:
+                typeof payload.unreadCount === 'number'
+                  ? payload.unreadCount
+                  : mapped.filter((x) => !x.isRead).length
+            });
+          }
+        } catch {
+          // Retain cached notifications when backend is unavailable
+        } finally {
+          set({ isSyncing: false });
+        }
+      },
 
       addNotification: (item) => {
+        const id = item.id || `notif-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+        // Deduplicate by ID when SSE + fetch overlap
+        if (get().notifications.some((n) => n.id === id)) {
+          return;
+        }
+
         const newNotif: FixtureNotification = {
-          id: item.id || `notif-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          id,
           title: item.title,
           description: item.description,
           timestamp: 'Just now',
@@ -68,10 +131,12 @@ export const useNotificationStore = create<NotificationStoreState>()(
           isRead: false
         };
 
-        playNotificationChime();
+        if (item.playSound !== false) {
+          playNotificationChime();
+        }
 
         set((state) => {
-          const updated = [newNotif, ...state.notifications];
+          const updated = [newNotif, ...state.notifications].slice(0, 100);
           return {
             notifications: updated,
             unreadCount: updated.filter((n) => !n.isRead).length
@@ -87,6 +152,7 @@ export const useNotificationStore = create<NotificationStoreState>()(
             unreadCount: updated.filter((n) => !n.isRead).length
           };
         });
+        apiClient.post(`/collaboration/notifications/${encodeURIComponent(id)}/read`).catch(() => {});
       },
 
       markAllAsRead: () => {
@@ -94,6 +160,7 @@ export const useNotificationStore = create<NotificationStoreState>()(
           notifications: state.notifications.map((n) => ({ ...n, isRead: true })),
           unreadCount: 0
         }));
+        apiClient.post('/collaboration/notifications/read-all').catch(() => {});
       },
 
       clearNotifications: () => {
@@ -101,9 +168,22 @@ export const useNotificationStore = create<NotificationStoreState>()(
           notifications: [],
           unreadCount: 0
         });
+        apiClient.delete('/collaboration/notifications').catch(() => {});
       },
 
-      triggerDemoNotification: () => {
+      triggerDemoNotification: async () => {
+        try {
+          await apiClient.post('/realtime/trigger-test', {
+            title: 'Real-Time Collaboration Check',
+            message: 'SSE event stream delivered securely within your isolated tenant.',
+            type: 'AGENT'
+          });
+          // SSE listener will ingest the event with chime; return early
+          return;
+        } catch {
+          // Offline fallback
+        }
+
         const demoEvents = [
           {
             title: 'Gemini Copilot Analyzed Sprint Velocity',
@@ -117,7 +197,7 @@ export const useNotificationStore = create<NotificationStoreState>()(
           },
           {
             title: 'Security Access Synchronized',
-            description: 'Real-time WebSocket connection active with zero latency spikes.',
+            description: 'Real-time SSE stream active with tenant isolation enabled.',
             type: 'system' as const
           }
         ];
@@ -126,7 +206,11 @@ export const useNotificationStore = create<NotificationStoreState>()(
       }
     }),
     {
-      name: 'ai_work_os_notifications'
+      name: 'ai_work_os_notifications',
+      partialize: (state) => ({
+        notifications: state.notifications,
+        unreadCount: state.unreadCount
+      })
     }
   )
 );

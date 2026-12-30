@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.config';
 import { requestLogger } from './middlewares/logger.middleware';
 import { errorHandler } from './middlewares/error.middleware';
+import { globalApiRateLimiter } from './middlewares/rate-limit.middleware';
 import { v1Router } from './routes/v1.router';
 import { NotFoundError } from './core/errors/AppError';
 
@@ -13,11 +14,26 @@ export function createApp(): Express {
 
   // Trust Vercel / reverse proxy headers
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
 
   // Security & HTTP Headers
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:', 'https:'],
+          connectSrc: ["'self'", env.CLIENT_URL]
+        }
+      },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
+    })
+  );
 
-  // CORS Policy
+  // Strict CORS Allowlist
   const allowedOrigins = [
     env.CLIENT_URL,
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
@@ -31,19 +47,25 @@ export function createApp(): Express {
 
   app.use(
     cors({
-      origin: allowedOrigins,
+      origin: (origin, callback) => {
+        // Allow server-to-server, curl, and same-origin requests with no Origin header
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.includes(origin)) return callback(null, true);
+        return callback(null, false);
+      },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Tenant-ID']
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Tenant-ID', 'X-Request-Id'],
+      exposedHeaders: ['X-Request-Id', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'Retry-After']
     })
   );
 
   // Request Parsers
   app.use(express.json({ limit: '10mb' }));
-  app.use(express.urlencoded({ extended: true }));
+  app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(cookieParser(env.COOKIE_SECRET));
 
-  // Request Logging Middleware
+  // Request Logging & Correlation ID
   app.use(requestLogger);
 
   // Service Root
@@ -60,14 +82,17 @@ export function createApp(): Express {
         workspaces: '/api/v1/workspaces',
         projects: '/api/v1/projects',
         tasks: '/api/v1/tasks',
+        collaboration: '/api/v1/collaboration',
+        realtime: '/api/v1/realtime',
         documents: '/api/v1/documents',
-        agents: '/api/v1/agents'
+        agents: '/api/v1/agents',
+        aiPlanner: '/api/v1/ai-planner'
       }
     });
   });
 
-  // API Version 1
-  app.use('/api/v1', v1Router);
+  // API Version 1 (with global rate limiting)
+  app.use('/api/v1', globalApiRateLimiter, v1Router);
 
   // Catch-all 404 Route
   app.use((req, res, next) => {

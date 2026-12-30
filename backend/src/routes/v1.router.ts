@@ -9,6 +9,7 @@ import { documentRoutes } from '../modules/documents/document.routes';
 import { agentRoutes } from '../modules/agents/agent.routes';
 import { realtimeRoutes } from '../modules/realtime/realtime.routes';
 import { aiPlannerRoutes } from '../modules/ai-planner/ai-planner.routes';
+import { collaborationRoutes } from '../modules/collaboration/collaboration.routes';
 
 const v1Router = Router();
 
@@ -29,6 +30,9 @@ v1Router.use('/projects', projectRoutes);
 
 // Tasks & Collaboration
 v1Router.use('/tasks', taskRoutes);
+
+// Collaboration: Persistent Notifications & Unified Activity Feed
+v1Router.use('/collaboration', collaborationRoutes);
 
 // Knowledge Base & RAG Documents
 v1Router.use('/documents', documentRoutes);

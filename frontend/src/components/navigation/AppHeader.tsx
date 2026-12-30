@@ -75,51 +75,57 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch }: HeaderProps) {
   };
 
   return (
-    <header className="h-14 border-b border-border/80 bg-background/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+    <header className="h-14 border-b border-border/80 bg-background/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
       {/* Left: Mobile Toggle & Breadcrumbs */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5 shrink-0 min-w-0">
         <Button
           variant="ghost"
           size="icon"
           onClick={onOpenMobileMenu}
-          className="md:hidden h-8 w-8 text-muted-foreground"
+          className="md:hidden h-8 w-8 text-muted-foreground shrink-0"
         >
           <Menu className="w-4 h-4" />
         </Button>
 
-        <div className="flex items-center gap-2 text-xs">
-          <Link to="/app" className="text-muted-foreground hover:text-foreground font-medium transition-colors">
+        <div className="flex items-center gap-2 text-xs whitespace-nowrap min-w-0">
+          <Link
+            to="/app"
+            className="hidden sm:inline text-muted-foreground hover:text-foreground font-medium transition-colors whitespace-nowrap"
+          >
             AI WORK OS
           </Link>
-          <span className="text-muted-foreground/40">/</span>
-          <span className="capitalize font-semibold text-foreground">{breadcrumb}</span>
+          <span className="hidden sm:inline text-muted-foreground/40">/</span>
+          <span className="capitalize font-semibold text-foreground whitespace-nowrap truncate max-w-[145px] sm:max-w-[220px]">
+            {breadcrumb}
+          </span>
         </div>
       </div>
 
       {/* Center: Global Search Bar trigger */}
-      <div className="hidden sm:flex items-center flex-1 max-w-md mx-6">
+      <div className="hidden lg:flex items-center flex-1 max-w-md mx-4 min-w-0">
         <button
           onClick={onOpenSearch}
-          className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg border border-border/80 bg-accent/30 hover:bg-accent/60 text-xs text-muted-foreground transition-all cursor-pointer shadow-xs"
+          className="w-full min-w-0 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border border-border/80 bg-accent/30 hover:bg-accent/60 text-xs text-muted-foreground transition-all cursor-pointer shadow-xs"
         >
-          <span className="flex items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-muted-foreground/80" />
-            <span>Search tasks, projects, docs or prompt AI...</span>
+          <span className="flex items-center gap-2 min-w-0">
+            <Search className="w-3.5 h-3.5 text-muted-foreground/80 shrink-0" />
+            <span className="truncate">Search tasks, projects, docs or prompt AI...</span>
           </span>
-          <kbd className="px-1.5 py-0.5 rounded border border-border text-[10px] font-mono text-muted-foreground">
+          <kbd className="px-1.5 py-0.5 rounded border border-border text-[10px] font-mono text-muted-foreground shrink-0">
             ⌘K
           </kbd>
         </button>
       </div>
 
       {/* Right: Actions, Theme, Tenant, User */}
-      <div className="flex items-center gap-2.5">
-        {/* Search icon for mobile */}
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Search icon for compact screens */}
         <Button
           variant="ghost"
           size="icon"
           onClick={onOpenSearch}
-          className="sm:hidden h-8 w-8 text-muted-foreground"
+          className="lg:hidden h-8 w-8 text-muted-foreground"
+          title="Search (⌘K)"
         >
           <Search className="w-4 h-4" />
         </Button>
@@ -160,7 +166,7 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch }: HeaderProps) {
           </Button>
 
           {notifDropdown && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-border bg-popover p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95">
+            <div className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-xl border border-border bg-popover p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95">
               <div className="flex items-center justify-between px-2 py-1.5 border-b border-border/60">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-foreground">Real-Time Alerts</span>

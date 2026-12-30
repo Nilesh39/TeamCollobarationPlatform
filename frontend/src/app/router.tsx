@@ -4,54 +4,77 @@ import { LandingPage } from '../pages/LandingPage';
 import { LoginPage } from '../pages/LoginPage';
 import { SignupPage } from '../pages/SignupPage';
 import { DashboardLayout } from '../components/layouts/DashboardLayout';
-import { MainDashboardPage } from '../pages/MainDashboardPage';
-import { WorkspaceDashboardPage } from '../pages/WorkspaceDashboardPage';
-import { ProjectsPage } from '../pages/ProjectsPage';
-import { ProjectDetailsPage } from '../pages/ProjectDetailsPage';
-import { KanbanBoardPage } from '../pages/KanbanBoardPage';
-import { CalendarPage } from '../pages/CalendarPage';
-import { TeamMembersPage } from '../pages/TeamMembersPage';
-import { AiAssistantPage } from '../pages/AiAssistantPage';
-import { AiProjectPlannerPage } from '../pages/AiProjectPlannerPage';
-import { DocumentsPage } from '../pages/DocumentsPage';
-import { MeetingsPage } from '../pages/MeetingsPage';
-import { AnalyticsPage } from '../pages/AnalyticsPage';
-import { NotificationsPage } from '../pages/NotificationsPage';
-import { SettingsPage } from '../pages/SettingsPage';
-import { UserProfilePage } from '../pages/UserProfilePage';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../pages/VerifyEmailPage';
 import { ProtectedRoute } from '../components/navigation/ProtectedRoute';
 
+// Route-level code splitting for fast initial load
+const MainDashboardPage = React.lazy(() =>
+  import('../pages/MainDashboardPage').then((m) => ({ default: m.MainDashboardPage }))
+);
+const WorkspaceDashboardPage = React.lazy(() =>
+  import('../pages/WorkspaceDashboardPage').then((m) => ({ default: m.WorkspaceDashboardPage }))
+);
+const ProjectsPage = React.lazy(() =>
+  import('../pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
+);
+const ProjectDetailsPage = React.lazy(() =>
+  import('../pages/ProjectDetailsPage').then((m) => ({ default: m.ProjectDetailsPage }))
+);
+const KanbanBoardPage = React.lazy(() =>
+  import('../pages/KanbanBoardPage').then((m) => ({ default: m.KanbanBoardPage }))
+);
+const CalendarPage = React.lazy(() =>
+  import('../pages/CalendarPage').then((m) => ({ default: m.CalendarPage }))
+);
+const TeamMembersPage = React.lazy(() =>
+  import('../pages/TeamMembersPage').then((m) => ({ default: m.TeamMembersPage }))
+);
+const AiAssistantPage = React.lazy(() =>
+  import('../pages/AiAssistantPage').then((m) => ({ default: m.AiAssistantPage }))
+);
+const AiProjectPlannerPage = React.lazy(() =>
+  import('../pages/AiProjectPlannerPage').then((m) => ({ default: m.AiProjectPlannerPage }))
+);
+const DocumentsPage = React.lazy(() =>
+  import('../pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage }))
+);
+const MeetingsPage = React.lazy(() =>
+  import('../pages/MeetingsPage').then((m) => ({ default: m.MeetingsPage }))
+);
+const AnalyticsPage = React.lazy(() =>
+  import('../pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+);
+const NotificationsPage = React.lazy(() =>
+  import('../pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
+);
+const SettingsPage = React.lazy(() =>
+  import('../pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const UserProfilePage = React.lazy(() =>
+  import('../pages/UserProfilePage').then((m) => ({ default: m.UserProfilePage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="flex items-center justify-center min-h-[320px] text-xs text-muted-foreground animate-pulse">
+      Loading workspace module...
+    </div>
+  );
+}
+
+const withSuspense = (element: React.ReactElement) => (
+  <React.Suspense fallback={<RouteFallback />}>{element}</React.Suspense>
+);
+
 export const router = createBrowserRouter([
-  // Public Landing & Marketing
-  {
-    path: '/',
-    element: <LandingPage />
-  },
-  // Authentication Routes
-  {
-    path: '/login',
-    element: <LoginPage />
-  },
-  {
-    path: '/signup',
-    element: <SignupPage />
-  },
-  {
-    path: '/forgot-password',
-    element: <ForgotPasswordPage />
-  },
-  {
-    path: '/reset-password',
-    element: <ResetPasswordPage />
-  },
-  {
-    path: '/verify-email',
-    element: <VerifyEmailPage />
-  },
-  // Authenticated Application Shell
+  { path: '/', element: <LandingPage /> },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/signup', element: <SignupPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/verify-email', element: <VerifyEmailPage /> },
   {
     path: '/app',
     element: (
@@ -60,71 +83,22 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      {
-        index: true,
-        element: <MainDashboardPage />
-      },
-      {
-        path: 'workspace',
-        element: <WorkspaceDashboardPage />
-      },
-      {
-        path: 'projects',
-        element: <ProjectsPage />
-      },
-      {
-        path: 'projects/:id',
-        element: <ProjectDetailsPage />
-      },
-      {
-        path: 'kanban',
-        element: <KanbanBoardPage />
-      },
-      {
-        path: 'calendar',
-        element: <CalendarPage />
-      },
-      {
-        path: 'team',
-        element: <TeamMembersPage />
-      },
-      {
-        path: 'ai-assistant',
-        element: <AiAssistantPage />
-      },
-      {
-        path: 'ai-planner',
-        element: <AiProjectPlannerPage />
-      },
-      {
-        path: 'documents',
-        element: <DocumentsPage />
-      },
-      {
-        path: 'meetings',
-        element: <MeetingsPage />
-      },
-      {
-        path: 'analytics',
-        element: <AnalyticsPage />
-      },
-      {
-        path: 'notifications',
-        element: <NotificationsPage />
-      },
-      {
-        path: 'settings',
-        element: <SettingsPage />
-      },
-      {
-        path: 'profile',
-        element: <UserProfilePage />
-      }
+      { index: true, element: withSuspense(<MainDashboardPage />) },
+      { path: 'workspace', element: withSuspense(<WorkspaceDashboardPage />) },
+      { path: 'projects', element: withSuspense(<ProjectsPage />) },
+      { path: 'projects/:id', element: withSuspense(<ProjectDetailsPage />) },
+      { path: 'kanban', element: withSuspense(<KanbanBoardPage />) },
+      { path: 'calendar', element: withSuspense(<CalendarPage />) },
+      { path: 'team', element: withSuspense(<TeamMembersPage />) },
+      { path: 'ai-assistant', element: withSuspense(<AiAssistantPage />) },
+      { path: 'ai-planner', element: withSuspense(<AiProjectPlannerPage />) },
+      { path: 'documents', element: withSuspense(<DocumentsPage />) },
+      { path: 'meetings', element: withSuspense(<MeetingsPage />) },
+      { path: 'analytics', element: withSuspense(<AnalyticsPage />) },
+      { path: 'notifications', element: withSuspense(<NotificationsPage />) },
+      { path: 'settings', element: withSuspense(<SettingsPage />) },
+      { path: 'profile', element: withSuspense(<UserProfilePage />) }
     ]
   },
-  // Catch-all 404
-  {
-    path: '*',
-    element: <Navigate to="/" replace />
-  }
+  { path: '*', element: <Navigate to="/" replace /> }
 ]);

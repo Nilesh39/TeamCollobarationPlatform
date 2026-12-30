@@ -4,6 +4,7 @@ import { documentController } from './document.controller';
 import { authenticate } from '../../middlewares/auth.middleware';
 import { requireTenantContext } from '../../middlewares/tenant.middleware';
 import { requireRole } from '../../middlewares/rbac.middleware';
+import { aiRateLimiter } from '../../middlewares/rate-limit.middleware';
 import { TenantRole } from '../../core/constants/permissions';
 import { BadRequestError } from '../../core/errors/AppError';
 
@@ -43,9 +44,17 @@ router.get('/:id', documentController.getDocumentById);
 
 router.post(
   '/upload',
+  aiRateLimiter,
   requireRole([TenantRole.OWNER, TenantRole.ADMIN, TenantRole.PROJECT_MANAGER, TenantRole.MEMBER]),
   upload.single('file'),
   documentController.uploadDocument
+);
+
+router.post(
+  '/:id/summarize',
+  aiRateLimiter,
+  requireRole([TenantRole.OWNER, TenantRole.ADMIN, TenantRole.PROJECT_MANAGER, TenantRole.MEMBER]),
+  documentController.summarizeDocument
 );
 
 router.delete(

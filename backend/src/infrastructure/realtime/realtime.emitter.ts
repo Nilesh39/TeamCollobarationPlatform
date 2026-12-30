@@ -6,9 +6,11 @@ export enum RealTimeEvents {
   TASK_MOVED = 'task:moved',
   TASK_DELETED = 'task:deleted',
   TASK_COMMENT_ADDED = 'task:comment_added',
+  TASK_COMMENT_DELETED = 'task:comment_deleted',
   TASK_DEPENDENCY_UPDATED = 'task:dependency_updated',
   PROJECT_CREATED = 'project:created',
   PROJECT_UPDATED = 'project:updated',
+  DOCUMENT_INDEXED = 'document:indexed',
   NOTIFICATION = 'notification'
 }
 
@@ -23,14 +25,22 @@ export interface RealTimePayload<T = any> {
 }
 
 class RealTimeBus extends EventEmitter {
-  broadcast<T = any>(event: RealTimeEvents, payload: Omit<RealTimePayload<T>, 'event' | 'timestamp'>): void {
+  constructor() {
+    super();
+    this.setMaxListeners(100);
+  }
+
+  broadcast<T = any>(
+    event: RealTimeEvents,
+    payload: Omit<RealTimePayload<T>, 'event' | 'timestamp'>
+  ): void {
     const fullPayload: RealTimePayload<T> = {
       ...payload,
       event,
       timestamp: new Date().toISOString()
     };
 
-    if (process.env.NODE_ENV !== 'production') {
+    if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
       console.log(`[RealTime] Broadcast ${event} on tenant ${payload.tenantId}`, {
         taskId: payload.taskId,
         projectId: payload.projectId

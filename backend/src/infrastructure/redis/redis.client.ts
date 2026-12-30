@@ -142,6 +142,37 @@ class RedisManager {
     return set ? Array.from(set) : [];
   }
 
+  public async incrWithExpiry(key: string, windowSeconds: number): Promise<number> {
+    if (!this.isFallbackMode && this.client && this.client.status === 'ready') {
+      try {
+        const count = await this.client.incr(key);
+        if (count === 1) {
+          await this.client.expire(key, windowSeconds);
+        }
+        return count;
+      } catch {
+        this.isFallbackMode = true;
+      }
+    }
+
+    const now = Date.now();
+    const existing = this.inMemoryFallback.get(key);
+    if (!existing || (existing.expiresAt && now > existing.expiresAt)) {
+      this.inMemoryFallback.set(key, {
+        value: '1',
+        expiresAt: now + windowSeconds * 1000
+      });
+      return 1;
+    }
+
+    const nextCount = (parseInt(existing.value, 10) || 0) + 1;
+    this.inMemoryFallback.set(key, {
+      value: String(nextCount),
+      expiresAt: existing.expiresAt
+    });
+    return nextCount;
+  }
+
   public async flushAll(): Promise<void> {
     if (!this.isFallbackMode && this.client && this.client.status === 'ready') {
       await this.client.flushall();

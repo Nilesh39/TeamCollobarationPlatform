@@ -123,6 +123,18 @@ export class AgentController {
     }
   }
 
+  async deleteChatSession(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const tenantId = req.tenantContext!.tenantId;
+      const userId = req.user!.userId;
+      const { sessionId } = req.params;
+      const result = await ragAssistantService.deleteSession(tenantId, userId, sessionId);
+      sendSuccess(res, result, 'Chat session deleted.');
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async sendMessageToSession(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const tenantId = req.tenantContext!.tenantId;

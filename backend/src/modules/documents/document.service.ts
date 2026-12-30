@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { createTenantPrismaClient } from '../../infrastructure/database/tenant-prisma';
 import { prisma } from '../../infrastructure/database/prisma';
 import { NotFoundError, BadRequestError } from '../../core/errors/AppError';
@@ -5,6 +7,7 @@ import { DocumentStatus } from '@prisma/client';
 import { documentExtractorService } from './document-extractor.service';
 import { embeddingService } from './embedding.service';
 import { realTimeBus, RealTimeEvents } from '../../infrastructure/realtime/realtime.emitter';
+import { env } from '../../config/env.config';
 
 export interface StoredChunkRecord {
   id: string;
@@ -228,7 +231,7 @@ export class DocumentService {
     const filename = file.originalname;
     const mimeType = file.mimetype || 'application/octet-stream';
     const title = customTitle?.trim() || filename;
-    const documentId = `00000000-0000-0000-0000-${Date.now().toString().slice(-12)}`;
+    const documentId = crypto.randomUUID();
 
     // 1. Extract and chunk text
     const extracted = await documentExtractorService.processAndChunkDocument(
@@ -246,7 +249,7 @@ export class DocumentService {
     const chunksWithEmbeddings: StoredChunkRecord[] = [];
     for (const chunk of extracted.chunks) {
       const embedding = await embeddingService.generateEmbedding(chunk.content);
-      const chunkId = `chunk-${documentId.slice(-6)}-${chunk.chunkIndex}`;
+      const chunkId = crypto.randomUUID();
       chunksWithEmbeddings.push({
         id: chunkId,
         tenantId,
@@ -332,7 +335,18 @@ export class DocumentService {
     SESSION_DOCUMENTS.unshift(newDocRecord);
     SESSION_CHUNKS.push(...chunksWithEmbeddings);
 
-    // 4. Emit real-time notification
+    // 4. Emit real-time document indexed + notification events
+    realTimeBus.broadcast(RealTimeEvents.DOCUMENT_INDEXED, {
+      tenantId,
+      actorId: userId,
+      data: {
+        documentId,
+        title,
+        chunksCount: chunksWithEmbeddings.length,
+        wordCount: extracted.wordCount
+      }
+    });
+
     realTimeBus.broadcast(RealTimeEvents.NOTIFICATION, {
       tenantId,
       actorId: userId,
@@ -341,6 +355,8 @@ export class DocumentService {
         title: 'Document Ingested into RAG',
         message: `"${title}" was parsed and indexed with ${chunksWithEmbeddings.length} pgvector chunks.`,
         type: 'SYSTEM',
+        entityType: 'DOCUMENT',
+        entityId: documentId,
         createdAt: new Date().toISOString(),
         read: false
       }
@@ -438,6 +454,95 @@ export class DocumentService {
       .slice(0, limit);
 
     return scored;
+  }
+
+  /**
+   * Generates an AI-powered executive summary, key takeaways, and action items for a tenant document.
+   * Uses Gemini 2.5 Flash when configured; falls back cleanly to extractive synthesis.
+   */
+  async summarizeDocument(tenantId: string, documentId: string) {
+    const doc = await this.getDocumentById(tenantId, documentId);
+
+    const chunks = SESSION_CHUNKS.filter(
+      (c) => c.documentId === documentId && c.tenantId === tenantId
+    ).sort((a, b) => a.chunkIndex - b.chunkIndex);
+
+    const fullText = chunks.map((c) => c.content).join('\n\n');
+    const totalTokens = chunks.reduce((acc, c) => acc + c.tokenCount, 0);
+
+    if (env.GEMINI_API_KEY && fullText.trim()) {
+      try {
+        const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
+        const model = genAI.getGenerativeModel({
+          model: 'gemini-2.5-flash',
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        });
+        const prompt = `Summarize this document into strict JSON with keys:
+{
+  "executiveSummary": string (2-3 crisp sentences),
+  "keyTakeaways": string[] (3-5 bullet points),
+  "actionItems": string[] (0-4 concrete next actions),
+  "topics": string[] (2-5 tags)
+}
+
+Document Title: ${doc.title}
+Content:
+${fullText.slice(0, 12000)}`;
+
+        const result = await model.generateContent(prompt);
+        const parsed = JSON.parse(result.response.text().replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+        return {
+          documentId: doc.id,
+          title: doc.title,
+          chunksAnalyzed: chunks.length,
+          totalTokens,
+          model: 'gemini-2.5-flash',
+          isSimulated: false,
+          executiveSummary: parsed.executiveSummary || 'Summary generated from indexed document chunks.',
+          keyTakeaways: Array.isArray(parsed.keyTakeaways) ? parsed.keyTakeaways : [],
+          actionItems: Array.isArray(parsed.actionItems) ? parsed.actionItems : [],
+          topics: Array.isArray(parsed.topics) ? parsed.topics : []
+        };
+      } catch {
+        // Fall back to extractive summary below
+      }
+    }
+
+    // Extractive fallback grounded strictly in the document's indexed chunks
+    const sentences = fullText
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 20);
+
+    const executiveSummary =
+      sentences.slice(0, 2).join(' ') ||
+      `"${doc.title}" is indexed in the tenant knowledge base and ready for semantic retrieval.`;
+
+    const keyTakeaways =
+      chunks.length > 0
+        ? chunks.slice(0, 4).map((c) => c.content.slice(0, 160) + (c.content.length > 160 ? '...' : ''))
+        : ['Document metadata verified and stored under strict tenant isolation.'];
+
+    const actionSentences = sentences.filter((s) =>
+      /\b(action|todo|must|should|finalize|resolve|review|approve|blocked)\b/i.test(s)
+    );
+
+    return {
+      documentId: doc.id,
+      title: doc.title,
+      chunksAnalyzed: chunks.length,
+      totalTokens,
+      model: 'extractive-rag-fallback',
+      isSimulated: !env.GEMINI_API_KEY,
+      executiveSummary,
+      keyTakeaways,
+      actionItems: actionSentences.slice(0, 3),
+      topics: doc.title
+        .replace(/\.[^.]+$/, '')
+        .split(/[_\-\s]+/)
+        .filter((w: string) => w.length > 2)
+        .slice(0, 4)
+    };
   }
 
   /**

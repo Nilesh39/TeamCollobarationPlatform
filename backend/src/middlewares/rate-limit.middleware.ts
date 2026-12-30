@@ -2,12 +2,14 @@ import { Request, Response, NextFunction } from 'express';
 import { redis } from '../infrastructure/redis/redis.client';
 import { TooManyRequestsError } from '../core/errors/AppError';
 import { ErrorCode } from '../core/constants/error-codes';
+import { env } from '../config/env.config';
 
 export interface RateLimitOptions {
   windowSeconds: number;
   maxRequests: number;
   prefix?: string;
   message?: string;
+  skip?: (req: Request) => boolean;
   keyGenerator?: (req: Request) => string;
 }
 
@@ -17,6 +19,7 @@ export function rateLimiter(options: RateLimitOptions) {
     maxRequests = 10,
     prefix = 'rl',
     message = 'Too many requests. Please try again later.',
+    skip,
     keyGenerator = (req: Request) => {
       const forwarded = req.headers['x-forwarded-for'];
       if (typeof forwarded === 'string') {
@@ -28,32 +31,40 @@ export function rateLimiter(options: RateLimitOptions) {
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      if (skip && skip(req)) {
+        return next();
+      }
+
       const clientKey = keyGenerator(req);
       const redisKey = `${prefix}:${clientKey}`;
 
-      const currentCountStr = await redis.get(redisKey);
-      const currentCount = currentCountStr ? parseInt(currentCountStr, 10) : 0;
+      const count = await redis.incrWithExpiry(redisKey, windowSeconds);
+      const remaining = Math.max(0, maxRequests - count);
 
-      if (currentCount >= maxRequests) {
+      res.setHeader('X-RateLimit-Limit', maxRequests.toString());
+      res.setHeader('X-RateLimit-Remaining', remaining.toString());
+      res.setHeader('X-RateLimit-Window', windowSeconds.toString());
+
+      if (count > maxRequests) {
         res.setHeader('Retry-After', windowSeconds.toString());
-        res.setHeader('X-RateLimit-Limit', maxRequests.toString());
-        res.setHeader('X-RateLimit-Remaining', '0');
         return next(new TooManyRequestsError(message, ErrorCode.RATE_LIMIT_EXCEEDED));
       }
 
-      const newCount = currentCount + 1;
-      await redis.set(redisKey, newCount.toString(), windowSeconds);
-
-      res.setHeader('X-RateLimit-Limit', maxRequests.toString());
-      res.setHeader('X-RateLimit-Remaining', Math.max(0, maxRequests - newCount).toString());
-
       next();
     } catch {
-      // In case of error in rate limiter backend, fail open so legitimate traffic is not halted
+      // Fail open so transient cache issues never halt legitimate traffic
       next();
     }
   };
 }
+
+export const globalApiRateLimiter = rateLimiter({
+  windowSeconds: 60,
+  maxRequests: env.GLOBAL_RATE_LIMIT_MAX,
+  prefix: 'rl:api',
+  message: 'Global API rate limit exceeded. Please slow down and retry shortly.',
+  skip: (req) => req.path.includes('/health') || req.path.includes('/realtime/stream')
+});
 
 export const authRateLimiter = rateLimiter({
   windowSeconds: 60,
@@ -67,4 +78,19 @@ export const passwordResetRateLimiter = rateLimiter({
   maxRequests: 5,
   prefix: 'rl:pwd_reset',
   message: 'Too many password reset requests. Please wait 5 minutes before trying again.'
+});
+
+export const aiRateLimiter = rateLimiter({
+  windowSeconds: 60,
+  maxRequests: env.AI_RATE_LIMIT_MAX,
+  prefix: 'rl:ai',
+  message: 'AI rate limit reached. Please wait a minute before sending more AI requests.',
+  keyGenerator: (req: Request) => {
+    const userId = req.user?.userId;
+    const tenantId = req.tenantContext?.tenantId;
+    if (userId && tenantId) return `${tenantId}:${userId}`;
+    const forwarded = req.headers['x-forwarded-for'];
+    if (typeof forwarded === 'string') return forwarded.split(',')[0].trim();
+    return req.ip || req.socket.remoteAddress || 'unknown';
+  }
 });
