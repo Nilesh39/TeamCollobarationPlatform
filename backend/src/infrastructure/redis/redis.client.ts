@@ -13,14 +13,29 @@ class RedisManager {
 
   private init() {
     try {
-      this.client = new Redis({
-        host: env.REDIS_HOST,
-        port: env.REDIS_PORT,
-        password: env.REDIS_PASSWORD || undefined,
+      const commonOptions = {
         maxRetriesPerRequest: 1,
         retryStrategy: () => null, // Do not endlessly retry if offline in dev
         lazyConnect: true
-      });
+      };
+
+      const isLocalDefaultUrl =
+        env.REDIS_URL && env.REDIS_URL.includes('@localhost:6379');
+
+      if (env.REDIS_URL && !isLocalDefaultUrl) {
+        // Supports Upstash / Redis Cloud URLs including rediss:// (TLS)
+        this.client = new Redis(env.REDIS_URL, {
+          ...commonOptions,
+          ...(env.REDIS_URL.startsWith('rediss://') ? { tls: {} } : {})
+        });
+      } else {
+        this.client = new Redis({
+          host: env.REDIS_HOST,
+          port: env.REDIS_PORT,
+          password: env.REDIS_PASSWORD || undefined,
+          ...commonOptions
+        });
+      }
 
       this.client.on('error', (err) => {
         if (!this.isFallbackMode) {
